@@ -42,10 +42,10 @@ const industries = [
 
 export default function IndustriesSection() {
   return (
-    <section id="industries" className="bg-white py-20">
+    <section id="industries" className="bg-[#F6F8FB] py-12 sm:py-16 lg:py-20 border-t border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <p className="text-sm font-semibold tracking-widest uppercase text-[#A3721B] mb-3">
             OUR CLIENT SEGMENTS
           </p>

@@ -1,14 +1,18 @@
 import React from 'react';
 import { ArrowRight, MessageCircle } from 'lucide-react';
+import { SITE_INFO } from '../data/siteContent';
 
-export default function CTASection() {
-  const handleScroll = (id) => {
-    const el = document.querySelector(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+export default function CTASection({ onRequestQuote }) {
+  const handleQuote = () => {
+    if (onRequestQuote) {
+      onRequestQuote('Stock & Inventory Audit');
+    } else {
+      document.querySelector('#contact')?.scrollIntoView({ behavior: 'smooth' });
+    }
   };
 
   return (
-    <section className="relative bg-[#0D2244] py-20 overflow-hidden">
+    <section className="relative bg-[#0D2244] py-12 sm:py-16 lg:py-20 overflow-hidden">
       {/* Diagonal gold architectural stripe matching hero wall */}
       <div
         aria-hidden="true"
@@ -28,31 +32,30 @@ export default function CTASection() {
 
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-          Let&apos;s Discuss Your <span className="text-[#DFB054]">Business Requirements</span>
+          Let&apos;s Discuss Your <span className="text-[#DFB054]">Audit &amp; Verification Needs</span>
         </h2>
         <div className="w-20 h-[2.5px] bg-[#C89436] mx-auto mb-6 rounded-full" />
         <p className="text-gray-300 text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-          Whether you need audit manpower, accounting support, GST services or
-          financial reporting assistance, we are ready to understand your
-          requirements.
+          Whether you require on-site stock counts, fixed asset verification, audit manpower or accounting and growth advisory support, we are ready to assist.
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <button
-            onClick={() => handleScroll('#contact')}
+            type="button"
+            onClick={handleQuote}
             className="bg-[#C89436] text-white px-8 py-4 rounded-full font-semibold hover:bg-[#B58228] transition-colors flex items-center gap-2 cursor-pointer shadow-lg"
           >
-            Request a Consultation
+            Request an Audit Quote
             <ArrowRight className="w-5 h-5" />
           </button>
           <a
-            href="https://wa.me/91XXXXXXXXXX?text=Hello%20Rajvadiya%20Associates%2C%20I%20would%20like%20to%20enquire%20about%20your%20audit%2C%20accounting%2C%20taxation%20or%20business%20finance%20services."
+            href={SITE_INFO.whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="border border-white/60 text-white px-8 py-4 rounded-full font-semibold hover:bg-white/10 transition-colors flex items-center gap-2"
           >
             <MessageCircle className="w-5 h-5" />
-            Contact Us on WhatsApp
+            Chat on WhatsApp
           </a>
         </div>
       </div>

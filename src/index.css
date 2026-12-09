@@ -39,3 +39,23 @@ h1, h2, h3, h4, h5, h6 {
   background-color: #0D2244;
   color: white;
 }
+
+@keyframes auditSlideProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.audit-slide-progress {
+  transform-origin: left center;
+  animation: auditSlideProgress 7s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .audit-slide-progress {
+    animation: none !important;
+  }
+}

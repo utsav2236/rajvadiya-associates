@@ -1,14 +1,12 @@
-import { ArrowRight } from 'lucide-react';
-
-const smoothScroll = (id) => {
-  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
-};
+import React from 'react';
+import { ArrowRight, MessageCircle, MapPin } from 'lucide-react';
+import { HERO_CONTENT, SITE_INFO } from '../data/siteContent';
 
 function ShieldCheckGoldIcon() {
   return (
     <svg
       viewBox="0 0 36 36"
-      className="w-8 h-8 shrink-0"
+      className="w-6 h-6 shrink-0"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -34,7 +32,7 @@ function HandshakeNavyIcon() {
   return (
     <svg
       viewBox="0 0 36 36"
-      className="w-8 h-8 shrink-0"
+      className="w-6 h-6 shrink-0"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -93,7 +91,7 @@ function GrowthChartGoldIcon() {
   return (
     <svg
       viewBox="0 0 36 36"
-      className="w-8 h-8 shrink-0"
+      className="w-6 h-6 shrink-0"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
@@ -119,117 +117,157 @@ function GrowthChartGoldIcon() {
   );
 }
 
-export default function HeroSection() {
+export default function HeroSection({ onRequestQuote }) {
+  const handleQuoteClick = () => {
+    if (onRequestQuote) {
+      onRequestQuote('Stock & Inventory Audit');
+    } else {
+      document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+
   return (
-    <section
-      id="home"
-      className="relative bg-white overflow-hidden lg:min-h-[700px] xl:min-h-[760px] flex items-center"
-    >
-      {/* Desktop Full-Bleed Office Background Scene */}
-      <div className="hidden lg:block absolute inset-0 pointer-events-none select-none">
-        <img
-          src="/hero-bg.png"
-          alt="Rajvadiya Associates executive workspace with laptop, branded mug, calculator, and financial charts"
-          className="w-full h-full object-cover object-right-bottom"
-        />
-        {/* Extra soft pure-white safeguard on left edge for wide viewports */}
-        <div
-          aria-hidden="true"
-          className="absolute inset-y-0 left-0 w-[50%] bg-gradient-to-r from-white via-white/95 to-transparent"
-        />
-      </div>
+    <section id="home" className="bg-white border-b border-[#E2E8F0]">
+      {/* Compact Hero + Minimal 4 Cards Fitting Above the Fold */}
+      <div className="bg-white overflow-hidden pt-20 pb-4 sm:pt-22 lg:pt-22 lg:pb-5">
+        <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-5 lg:gap-4">
+            {/* LEFT CONTENT — Always first on mobile & desktop */}
+            <div className="lg:col-span-6 relative z-10 flex flex-col">
+              <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wide uppercase text-[#A3721B] mb-2">
+                <MapPin className="w-3.5 h-3.5 text-[#C89436] shrink-0" aria-hidden="true" />
+                <span>{HERO_CONTENT.eyebrow}</span>
+              </div>
 
-      <div className="relative z-10 w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 pt-26 pb-12 lg:pt-28 lg:pb-16">
-        <div className="flex flex-col lg:flex-row items-center">
-          {/* LEFT CONTENT */}
-          <div className="w-full lg:w-[56%] xl:w-[54%] flex flex-col">
-            {/* Heading */}
-            <h1
-              className="text-[32px] sm:text-5xl lg:text-[44px] xl:text-[50px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0D2244] mb-5"
-              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
-            >
-              <span className="lg:whitespace-nowrap">Your Trusted Partner</span>
-              <br />
-              for <span className="text-[#C89436]">Audit</span>,
-              <br />
-              <span className="lg:whitespace-nowrap">Accounting &amp;</span>
-              <br />
-              <span className="lg:whitespace-nowrap">Financial Services</span>
-            </h1>
-
-            {/* Gold Divider Line */}
-            <div className="w-32 sm:w-40 h-[2.5px] bg-[#C89436] mb-5" aria-hidden="true" />
-
-            {/* Lead Paragraph */}
-            <p className="text-base sm:text-[17px] text-[#1E293B] leading-[1.6] mb-7 max-w-[520px]">
-              We provide professional audit support, accounting, taxation and business finance
-              services to businesses, financial institutions, CA firms and individuals across India.
-            </p>
-
-            {/* CTAs — Pill Buttons */}
-            <div className="flex flex-wrap items-center gap-4 mb-10">
-              <button
-                onClick={() => smoothScroll('#services')}
-                className="inline-flex items-center gap-3 bg-[#0D2244] text-white px-7 py-3.5 rounded-full font-semibold text-[15px]
-                  transition-all duration-200 hover:bg-[#081730] hover:shadow-lg hover:shadow-[#0D2244]/20 active:scale-[0.98] cursor-pointer"
+              <h1
+                className="text-[28px] sm:text-4xl lg:text-[38px] xl:text-[42px] font-extrabold leading-[1.12] tracking-[-0.02em] text-[#0D2244] mb-3"
+                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
               >
-                <span>Explore Our Services</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                <span className="text-[#C89436]">Stock Audits</span> &amp;
+                <br />
+                Fixed Asset Verification
+              </h1>
 
-              <button
-                onClick={() => smoothScroll('#contact')}
-                className="inline-flex items-center justify-center bg-white text-[#0D2244] border border-[#0D2244]/60 px-7 py-3.5 rounded-full font-semibold text-[15px]
-                  transition-all duration-200 hover:border-[#0D2244] hover:bg-[#F6F8FB] hover:shadow-md active:scale-[0.98] cursor-pointer"
-              >
-                Request a Consultation
-              </button>
+              <div className="w-24 sm:w-32 h-[2.5px] bg-[#C89436] mb-3" aria-hidden="true" />
+
+              <p className="text-sm sm:text-[15.5px] text-[#1E293B] leading-[1.5] mb-5 max-w-[475px]">
+                {HERO_CONTENT.description}
+              </p>
+
+              {/* Pill CTAs — Full width & comfortable 48px touch targets on mobile */}
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5 sm:gap-3 mb-5">
+                <button
+                  type="button"
+                  onClick={handleQuoteClick}
+                  className="inline-flex items-center justify-center gap-2.5 bg-[#0D2244] text-white px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-[14.5px]
+                    transition-all duration-200 hover:bg-[#081730] hover:shadow-lg hover:shadow-[#0D2244]/20 active:scale-[0.98] cursor-pointer"
+                >
+                  <span>{HERO_CONTENT.primaryButtonText}</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
+                </button>
+
+                <a
+                  href={SITE_INFO.whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 bg-white text-[#0D2244] border border-[#0D2244]/60 px-6 py-3 min-h-[46px] rounded-full font-semibold text-sm sm:text-[14.5px]
+                    transition-all duration-200 hover:border-[#0D2244] hover:bg-[#F6F8FB] hover:shadow-md active:scale-[0.98]"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#25D366] shrink-0" />
+                  <span>{HERO_CONTENT.secondaryButtonText}</span>
+                </a>
+              </div>
+
+              {/* Compact Trust Strip */}
+              <div className="hidden sm:flex items-center gap-x-0">
+                <div className="flex items-center gap-2 pr-4">
+                  <ShieldCheckGoldIcon />
+                  <span className="text-xs font-medium leading-tight text-[#1E293B]">
+                    On-Site Audit
+                    <br />
+                    Field Teams
+                  </span>
+                </div>
+
+                <div className="w-px h-7 bg-[#CBD5E1] shrink-0" aria-hidden="true" />
+
+                <div className="flex items-center gap-2 px-4">
+                  <HandshakeNavyIcon />
+                  <span className="text-xs font-medium leading-tight text-[#1E293B]">
+                    Accuracy &amp;
+                    <br />
+                    Reconciliation
+                  </span>
+                </div>
+
+                <div className="w-px h-7 bg-[#CBD5E1] shrink-0" aria-hidden="true" />
+
+                <div className="flex items-center gap-2 pl-4">
+                  <GrowthChartGoldIcon />
+                  <span className="text-xs font-medium leading-tight text-[#1E293B]">
+                    {HERO_CONTENT.locationLabel}
+                    <br />
+                    &amp; PAN India
+                  </span>
+                </div>
+              </div>
             </div>
 
-            {/* Trust Highlights */}
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-x-5 gap-y-4 sm:gap-x-0">
-              <div className="flex items-center gap-3 sm:pr-6">
-                <ShieldCheckGoldIcon />
-                <span className="text-[13px] font-medium leading-[1.3] text-[#1E293B]">
-                  Professional
-                  <br />
-                  Service Support
-                </span>
-              </div>
-
-              <div className="hidden sm:block w-px h-9 bg-[#CBD5E1] shrink-0" aria-hidden="true" />
-
-              <div className="flex items-center gap-3 sm:px-6">
-                <HandshakeNavyIcon />
-                <span className="text-[13px] font-medium leading-[1.3] text-[#1E293B]">
-                  Accuracy &amp;
-                  <br />
-                  Transparency
-                </span>
-              </div>
-
-              <div className="hidden sm:block w-px h-9 bg-[#CBD5E1] shrink-0" aria-hidden="true" />
-
-              <div className="flex items-center gap-3 sm:pl-6">
-                <GrowthChartGoldIcon />
-                <span className="text-[13px] font-medium leading-[1.3] text-[#1E293B]">
-                  Nationwide
-                  <br />
-                  Service Coverage
-                </span>
+            {/* RIGHT HERO IMAGE — Natural 16:9 ratio, compact height */}
+            <div className="lg:col-span-6">
+              <div className="relative rounded-2xl lg:rounded-l-none lg:rounded-r-2xl overflow-hidden aspect-video max-h-[380px] xl:max-h-[400px] w-full bg-white shadow-md border border-[#E2E8F0] lg:border-l-0">
+                <img
+                  src={HERO_CONTENT.heroImage.src}
+                  alt={HERO_CONTENT.heroImage.alt}
+                  className="w-full h-full object-contain bg-white"
+                />
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:block absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-white via-white/75 to-transparent pointer-events-none"
+                />
               </div>
             </div>
           </div>
 
-          {/* Mobile / Tablet Visual Showcase */}
-          <div className="lg:hidden w-full mt-10">
-            <div className="relative rounded-2xl overflow-hidden shadow-xl border border-[#E2E8F0] aspect-[4/3] sm:aspect-[16/10] bg-white">
-              <img
-                src="/hero-office.png"
-                alt="Rajvadiya Associates executive workspace with laptop, branded mug, calculator, and financial charts"
-                className="w-full h-full object-cover object-bottom"
-              />
-            </div>
+          {/* 4 Minimal Compact Cards Fitting Inside Hero Page (2x2 on Mobile, 4-in-1-row on Desktop) */}
+          <div className="mt-4 lg:mt-5 pt-4 border-t border-[#E2E8F0] grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+            {HERO_CONTENT.highlightCards.map((card) => (
+              <div
+                key={card.id}
+                className="flex items-center gap-2.5 sm:gap-3 bg-[#F6F8FB] hover:bg-white rounded-xl p-2 sm:p-2.5 border border-[#E2E8F0] hover:border-[#C89436]/50 transition-all shadow-2xs"
+              >
+                <div
+                  className={`w-12 h-11 sm:w-16 sm:h-12 rounded-lg overflow-hidden shrink-0 border border-[#E2E8F0] ${
+                    card.isLogo
+                      ? 'bg-white flex items-center justify-center p-1.5'
+                      : 'bg-white'
+                  }`}
+                >
+                  <img
+                    src={card.src}
+                    alt={card.alt}
+                    className={
+                      card.isLogo
+                        ? 'w-full h-full object-contain select-none'
+                        : 'w-full h-full object-cover'
+                    }
+                    draggable={false}
+                  />
+                </div>
+
+                <div className="min-w-0">
+                  <p
+                    className="text-base sm:text-xl font-extrabold text-[#C89436] leading-none"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {card.metric}
+                  </p>
+                  <p className="text-[11px] sm:text-xs font-bold text-[#0D2244] mt-1 leading-tight line-clamp-2">
+                    {card.title}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

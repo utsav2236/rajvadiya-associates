@@ -1,26 +1,25 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { MapPin, Phone, MessageCircle, Mail, X, Shield, FileText } from 'lucide-react';
+import { MapPin, Phone, Mail, X, Shield, FileText } from 'lucide-react';
 import BrandLogo from './BrandLogo';
+import { SITE_INFO } from '../data/siteContent';
 
 const quickLinks = [
   { label: 'Home', href: '#home' },
+  { label: 'Audit Services', href: '#audit-services' },
+  { label: 'Other Services', href: '#other-services' },
   { label: 'About Us', href: '#about' },
-  { label: 'Services', href: '#services' },
   { label: 'Industries', href: '#industries' },
   { label: 'Contact Us', href: '#contact' },
 ];
 
 const serviceLinks = [
-  { label: 'Stock Audit', href: '#audit' },
-  { label: 'Physical Stock Verification', href: '#audit' },
-  { label: 'Accounting & Bookkeeping', href: '#accounting' },
-  { label: 'GST Services', href: '#taxation' },
-  { label: 'Income Tax Assistance', href: '#taxation' },
-  { label: 'Business Finance', href: '#business-finance' },
+  { label: 'Stock & Inventory Audit', href: '#audit-services' },
+  { label: 'Fixed Asset Audit', href: '#audit-services' },
+  { label: 'Inventory Reconciliation', href: '#audit-services' },
+  { label: 'Audit Manpower & Field Support', href: '#audit-services' },
+  { label: 'Accounting, GST & ITR', href: '#other-services' },
+  { label: 'Business Finance & Growth Advisory', href: '#business-finance' },
 ];
-
-const WHATSAPP_URL =
-  'https://wa.me/91XXXXXXXXXX?text=Hello%20Rajvadiya%20Associates%2C%20I%20would%20like%20to%20enquire%20about%20your%20audit%2C%20accounting%2C%20taxation%20or%20business%20finance%20services.';
 
 export default function Footer() {
   const [activeModal, setActiveModal] = useState(null);
@@ -52,7 +51,6 @@ export default function Footer() {
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-
     closeButtonRef.current?.focus();
 
     const handleKeyDown = (e) => {
@@ -71,7 +69,7 @@ export default function Footer() {
   return (
     <>
       <footer className="bg-[#081730] text-white border-t border-[#C89436]/25">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20 sm:pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-24 md:pb-12">
           {/* 4-Column Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-8">
             {/* Column 1 - Company Identity */}
@@ -80,10 +78,10 @@ export default function Footer() {
                 <BrandLogo variant="light" size="sm" />
               </div>
               <p className="text-sm text-gray-300 leading-relaxed">
-                Audit | Accounting | Taxation | Business Finance
+                {SITE_INFO.categories}
               </p>
               <p className="text-sm text-gray-400 italic mt-2 leading-relaxed">
-                &ldquo;Reliable Financial Support. Better Business Decisions.&rdquo;
+                &ldquo;{SITE_INFO.tagline}&rdquo;
               </p>
             </div>
 
@@ -138,7 +136,7 @@ export default function Footer() {
                     className="w-4 h-4 text-[#DFB054] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>Ahmedabad, Gujarat, India</span>
+                  <span>{SITE_INFO.locationShort}</span>
                 </li>
                 <li className="flex items-start gap-3">
                   <Phone
@@ -146,24 +144,10 @@ export default function Footer() {
                     aria-hidden="true"
                   />
                   <a
-                    href="tel:+919000000000"
+                    href={SITE_INFO.phoneHref}
                     className="hover:text-white transition-colors duration-200"
                   >
-                    +91 93135 72688
-                  </a>
-                </li>
-                <li className="flex items-start gap-3">
-                  <MessageCircle
-                    className="w-4 h-4 text-[#DFB054] shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-white transition-colors duration-200"
-                  >
-                    +91 93135 72688
+                    {SITE_INFO.phoneDisplay}
                   </a>
                 </li>
                 <li className="flex items-start gap-3">
@@ -172,10 +156,10 @@ export default function Footer() {
                     aria-hidden="true"
                   />
                   <a
-                    href="mailto:info@rajvadiyaassociates.com"
+                    href={SITE_INFO.emailHref}
                     className="hover:text-white transition-colors duration-200 break-all"
                   >
-                    rajvadiyaassociates@gmail.com
+                    {SITE_INFO.email}
                   </a>
                 </li>
               </ul>
@@ -185,7 +169,7 @@ export default function Footer() {
           {/* Bottom Footer */}
           <div className="border-t border-white/10 mt-12 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-gray-400">
             <p className="text-center sm:text-left">
-              &copy; 2026 Rajvadiya Associates. All Rights Reserved.
+              &copy; {SITE_INFO.copyrightYear} {SITE_INFO.companyName}. All Rights Reserved.
             </p>
             <div className="flex items-center gap-3">
               <button
@@ -264,7 +248,7 @@ export default function Footer() {
               {activeModal === 'privacy' ? (
                 <>
                   <p className="text-[#1E293B] font-medium">
-                    Effective Date: January 2026 &mdash; Rajvadiya Associates
+                    Effective Date: January 2026 &mdash; {SITE_INFO.companyName}
                   </p>
                   <div>
                     <h3 className="font-semibold text-[#0D2244] mb-1">
@@ -274,7 +258,7 @@ export default function Footer() {
                       When you submit an enquiry or contact us via phone,
                       email, or WhatsApp, we may collect business and contact
                       information such as your name, organisation name, mobile
-                      number, email address, city/state, and details regarding
+                      number, email address, site location, preferred date, and details regarding
                       your service requirements.
                     </p>
                   </div>
@@ -283,7 +267,7 @@ export default function Footer() {
                       2. How We Use Your Information
                     </h3>
                     <p>
-                      Information shared with Rajvadiya Associates is used
+                      Information shared with {SITE_INFO.companyName} is used
                       solely to respond to your enquiries, understand your
                       audit, accounting, taxation, or business finance needs,
                       and coordinate agreed professional support services.
@@ -302,30 +286,18 @@ export default function Footer() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-[#0D2244] mb-1">
-                      4. Third-Party Links
-                    </h3>
-                    <p>
-                      Our website includes direct links to external
-                      communication channels such as WhatsApp. Any interaction
-                      conducted through third-party platforms is also governed
-                      by the respective platform&apos;s privacy practices.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[#0D2244] mb-1">
-                      5. Contact for Privacy Requests
+                      4. Contact for Privacy Requests
                     </h3>
                     <p>
                       To update or request removal of enquiry details shared
-                      with us, please reach out through the contact information
-                      listed on this website.
+                      with us, please contact us at {SITE_INFO.email}.
                     </p>
                   </div>
                 </>
               ) : (
                 <>
                   <p className="text-[#1E293B] font-medium">
-                    Last Updated: January 2026 &mdash; Rajvadiya Associates
+                    Last Updated: January 2026 &mdash; {SITE_INFO.companyName}
                   </p>
                   <div>
                     <h3 className="font-semibold text-[#0D2244] mb-1">
@@ -335,7 +307,7 @@ export default function Footer() {
                       The content on this website is provided for general
                       informational purposes regarding the audit support,
                       accounting, taxation assistance, and business finance
-                      services offered by Rajvadiya Associates.
+                      services offered by {SITE_INFO.companyName}.
                     </p>
                   </div>
                   <div>
@@ -364,22 +336,11 @@ export default function Footer() {
                   </div>
                   <div>
                     <h3 className="font-semibold text-[#0D2244] mb-1">
-                      4. Intellectual Property
-                    </h3>
-                    <p>
-                      All text, branding elements, and layout materials on this
-                      website belong to Rajvadiya Associates and may not be
-                      reproduced or redistributed without prior written
-                      permission.
-                    </p>
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-[#0D2244] mb-1">
-                      5. Governing Jurisdiction
+                      4. Governing Jurisdiction
                     </h3>
                     <p>
                       These terms are governed by the laws of India, with
-                      jurisdiction in Ahmedabad, Gujarat.
+                      jurisdiction in {SITE_INFO.locationShort}.
                     </p>
                   </div>
                 </>

@@ -36,10 +36,10 @@ const features = [
 
 export default function WhyChooseUs() {
   return (
-    <section className="bg-[#F6F8FB] py-20">
+    <section className="hidden md:block bg-white py-12 sm:py-16 lg:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <p className="text-sm font-semibold tracking-widest uppercase text-[#A3721B] mb-3">
             OUR ADVANTAGE
           </p>
@@ -56,7 +56,7 @@ export default function WhyChooseUs() {
             return (
               <div
                 key={feature.title}
-                className="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-sm hover:shadow-md hover:border-[#C89436]/40 transition-all duration-300"
+                className="bg-[#F6F8FB] rounded-2xl p-6 border border-[#E2E8F0] shadow-sm hover:bg-white hover:shadow-md hover:border-[#C89436]/40 transition-all duration-300"
               >
                 <div className="w-12 h-12 rounded-full bg-[#0D2244]/8 text-[#C89436] flex items-center justify-center mb-4">
                   <Icon className="w-5 h-5" />

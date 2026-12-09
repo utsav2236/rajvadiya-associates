@@ -34,10 +34,10 @@ const steps = [
 
 export default function WorkingProcess() {
   return (
-    <section className="bg-white py-20">
+    <section className="hidden md:block bg-[#F6F8FB] py-12 sm:py-16 lg:py-20 border-t border-[#E2E8F0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Heading */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-16">
           <p className="text-sm font-semibold tracking-widest uppercase text-[#A3721B] mb-3">
             HOW WE WORK
           </p>
@@ -59,12 +59,12 @@ export default function WorkingProcess() {
             {steps.map(({ number, title, description, Icon }) => (
               <div key={number} className="relative flex flex-col items-center text-center">
                 {/* Numbered circle */}
-                <div className="relative z-10 w-12 h-12 rounded-full bg-[#0D2244] text-[#DFB054] flex items-center justify-center text-sm font-bold ring-4 ring-white shadow-sm mb-8 border border-[#C89436]/40">
+                <div className="relative z-10 w-12 h-12 rounded-full bg-[#0D2244] text-[#DFB054] flex items-center justify-center text-sm font-bold ring-4 ring-[#F6F8FB] shadow-sm mb-8 border border-[#C89436]/40">
                   {number}
                 </div>
 
                 {/* Step icon */}
-                <div className="w-14 h-14 rounded-xl bg-[#F6F8FB] border border-[#E2E8F0] flex items-center justify-center mb-4">
+                <div className="w-14 h-14 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center mb-4">
                   <Icon className="w-6 h-6 text-[#0D2244]" />
                 </div>
 
@@ -101,13 +101,13 @@ export default function WorkingProcess() {
                   )}
 
                   {/* Numbered circle */}
-                  <div className="relative z-10 w-12 h-12 rounded-full bg-[#0D2244] text-[#DFB054] flex items-center justify-center text-sm font-bold shrink-0 ring-4 ring-white shadow-sm border border-[#C89436]/40">
+                  <div className="relative z-10 w-12 h-12 rounded-full bg-[#0D2244] text-[#DFB054] flex items-center justify-center text-sm font-bold shrink-0 ring-4 ring-[#F6F8FB] shadow-sm border border-[#C89436]/40">
                     {number}
                   </div>
 
                   {/* Step content */}
                   <div className="pt-0.5">
-                    <div className="w-11 h-11 rounded-xl bg-[#F6F8FB] border border-[#E2E8F0] flex items-center justify-center mb-3">
+                    <div className="w-11 h-11 rounded-xl bg-white border border-[#E2E8F0] flex items-center justify-center mb-3">
                       <Icon className="w-5 h-5 text-[#0D2244]" />
                     </div>
                     <h3 className="text-base font-bold text-[#0D2244] mb-1">

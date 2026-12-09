@@ -36,11 +36,11 @@ const services = [
     featured: false,
   },
   {
-    title: 'Business Finance & Advisory',
+    title: 'Business Finance & Growth Advisory',
     icon: TrendingUp,
     description:
-      'Financial analysis, budgeting, cash flow monitoring, working capital analysis and management reporting support.',
-    cta: 'Explore Financial Advisory',
+      'Sales analysis, gross and net profit margin review, budgeting and cash-flow planning.',
+    cta: 'Explore Growth Advisory',
     href: '#business-finance',
     featured: false,
   },

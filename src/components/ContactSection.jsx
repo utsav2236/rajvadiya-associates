@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Building,
   User,
@@ -12,38 +12,24 @@ import {
   CheckCircle2,
   Info,
   Loader2,
+  Calendar,
 } from 'lucide-react';
+import {
+  SITE_INFO,
+  SERVICE_DROPDOWN_OPTIONS,
+  CONTACT_CONTENT,
+} from '../data/siteContent';
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 const WEB3FORMS_ACCESS_KEY = (import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '').trim();
-
-const WHATSAPP_URL =
-  'https://wa.me/+919313572688?text=Hello%20Rajvadiya%20Associates%2C%20I%20would%20like%20to%20enquire%20about%20your%20audit%2C%20accounting%2C%20taxation%20or%20business%20finance%20services.';
-
-const SERVICE_OPTIONS = [
-  'Stock Audit',
-  'Physical Stock Verification',
-  'Internal Audit Support',
-  'Fixed Asset Verification',
-  'Inventory Audit',
-  'Bookkeeping',
-  'Ledger Reconciliation',
-  'Bank Reconciliation',
-  'Financial Reporting',
-  'MIS Reporting',
-  'GST Registration',
-  'GST Return Filing',
-  'Income Tax Return',
-  'Business Finance & Advisory',
-  'Other',
-];
 
 const INITIAL_FORM_DATA = {
   fullName: '',
   companyName: '',
   mobile: '',
   email: '',
-  cityState: '',
+  siteLocation: '',
+  preferredDate: '',
   serviceRequired: '',
   requirement: '',
 };
@@ -51,46 +37,40 @@ const INITIAL_FORM_DATA = {
 const contactCards = [
   {
     label: 'Business Name',
-    value: 'Rajvadiya Associates',
+    value: SITE_INFO.companyName,
     Icon: Building,
     type: 'text',
   },
   {
     label: 'Proprietor',
-    value: 'Harsh A. Rajvadiya',
+    value: SITE_INFO.proprietor,
     Icon: User,
     type: 'text',
   },
   {
     label: 'Location',
-    value: 'Ahmedabad, Gujarat, India',
+    value: SITE_INFO.locationShort,
     Icon: MapPin,
     type: 'text',
   },
   {
     label: 'Service Coverage',
-    value: 'PAN India',
+    value: SITE_INFO.serviceCoverage,
     Icon: Globe,
     type: 'text',
   },
   {
-    label: 'Phone',
-    value: '+91 93135 72688',
-    href: '',
+    label: 'Phone / WhatsApp',
+    value: SITE_INFO.phoneDisplay,
+    href: SITE_INFO.phoneHref,
+    whatsappHref: SITE_INFO.whatsappUrl,
     Icon: Phone,
-    type: 'link',
-  },
-  {
-    label: 'WhatsApp',
-    value: '+91 93135 72688',
-    href: WHATSAPP_URL,
-    Icon: MessageCircle,
-    type: 'external',
+    type: 'phone_whatsapp',
   },
   {
     label: 'Email',
-    value: 'rajvadiyaassociates@gmail.com',
-    href: 'mailto:info@rajvadiyaassociates.com',
+    value: SITE_INFO.email,
+    href: SITE_INFO.emailHref,
     Icon: Mail,
     type: 'link',
   },
@@ -142,13 +122,32 @@ function validateForm(data) {
   return errors;
 }
 
-export default function ContactSection() {
+export default function ContactSection({
+  selectedService,
+  selectionToken,
+}) {
   const [formData, setFormData] = useState(INITIAL_FORM_DATA);
   const [botcheck, setBotcheck] = useState(false);
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [submitStatus, setSubmitStatus] = useState(null); // null | 'success' | 'error' | 'missing_key' | 'validation_error'
+  const [submitStatus, setSubmitStatus] = useState(null);
   const [submitError, setSubmitError] = useState('');
+  const siteLocationInputRef = useRef(null);
+
+  // Preselect service whenever user clicks "Enquire" on a service slide or hero CTA
+  useEffect(() => {
+    if (!selectionToken) return;
+    if (selectedService) {
+      setFormData((prev) => ({
+        ...prev,
+        serviceRequired: selectedService,
+      }));
+    }
+    const focusTimer = setTimeout(() => {
+      siteLocationInputRef.current?.focus({ preventScroll: true });
+    }, 550);
+    return () => clearTimeout(focusTimer);
+  }, [selectedService, selectionToken]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -211,15 +210,16 @@ export default function ContactSection() {
     try {
       const payload = {
         access_key: WEB3FORMS_ACCESS_KEY,
-        subject: `New Website Enquiry${formData.serviceRequired ? ` – ${formData.serviceRequired}` : ''} | ${formData.fullName.trim()}`,
-        from_name: 'Rajvadiya Associates Website',
+        subject: `New Audit/Service Enquiry${formData.serviceRequired ? ` – ${formData.serviceRequired}` : ''} | ${formData.fullName.trim()}`,
+        from_name: `${SITE_INFO.companyName} Website`,
         ...(formData.email.trim() ? { replyto: formData.email.trim() } : {}),
         'Full Name': formData.fullName.trim(),
         'Company / Organisation': formData.companyName.trim() || 'Not provided',
         'Mobile Number': `+91 ${formData.mobile.trim()}`,
         'Email Address': formData.email.trim() || 'Not provided',
-        'City / State': formData.cityState.trim() || 'Not provided',
         'Service Required': formData.serviceRequired || 'Not specified',
+        'Site Location': formData.siteLocation.trim() || 'Not provided',
+        'Preferred Date': formData.preferredDate || 'Not specified',
         'Requirement Details': formData.requirement.trim(),
         botcheck,
       };
@@ -257,7 +257,7 @@ export default function ContactSection() {
 
   const buildDirectEmailHref = () => {
     const subject = encodeURIComponent(
-      `Business Enquiry${formData.serviceRequired ? ` – ${formData.serviceRequired}` : ''} | ${formData.fullName.trim() || 'Rajvadiya Associates'}`
+      `Business Enquiry${formData.serviceRequired ? ` – ${formData.serviceRequired}` : ''} | ${formData.fullName.trim() || SITE_INFO.companyName}`
     );
     const body = encodeURIComponent(
       [
@@ -265,8 +265,9 @@ export default function ContactSection() {
         formData.companyName.trim() ? `Company/Organisation: ${formData.companyName.trim()}` : null,
         `Mobile Number: +91 ${formData.mobile.trim()}`,
         formData.email.trim() ? `Email: ${formData.email.trim()}` : null,
-        formData.cityState.trim() ? `City/State: ${formData.cityState.trim()}` : null,
         formData.serviceRequired ? `Service Required: ${formData.serviceRequired}` : null,
+        formData.siteLocation.trim() ? `Site Location: ${formData.siteLocation.trim()}` : null,
+        formData.preferredDate ? `Preferred Date: ${formData.preferredDate}` : null,
         '',
         'Requirement Details:',
         formData.requirement.trim(),
@@ -275,34 +276,35 @@ export default function ContactSection() {
         .join('\n')
     );
 
-    return `mailto:rajvadiyaassociates@gmail.com?subject=${subject}&body=${body}`;
+    return `${SITE_INFO.emailHref}?subject=${subject}&body=${body}`;
   };
 
   return (
-    <section id="contact" className="bg-[#F6F8FB] py-20">
+    <section id="contact" className="bg-[#F6F8FB] py-12 sm:py-16 lg:py-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14">
+        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           <p className="text-sm font-semibold tracking-widest uppercase text-[#A3721B] mb-3">
-            GET IN TOUCH
+            {CONTACT_CONTENT.eyebrow}
           </p>
-          <h2 className="text-3xl md:text-4xl font-bold text-[#0D2244] mb-4">
-            Let&apos;s Connect
+          <h2
+            className="text-3xl md:text-4xl font-bold text-[#0D2244] mb-4"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            {CONTACT_CONTENT.heading}
           </h2>
           <div className="w-20 h-[2.5px] bg-[#C89436] mx-auto mb-5 rounded-full" />
           <p className="text-[#5A6577] text-base md:text-lg leading-relaxed">
-            Looking for dependable audit, accounting, taxation or business
-            finance support? Contact Rajvadiya Associates to discuss your
-            requirements.
+            {CONTACT_CONTENT.description}
           </p>
         </div>
 
-        {/* Two-Column Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-12 items-start">
-          {/* LEFT COLUMN — Contact Info Cards & Map Placeholder */}
-          <div className="space-y-4">
+        {/* Two-Column Layout — Enquiry Form FIRST on mobile for quick conversion */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-start">
+          {/* LEFT COLUMN (Desktop) / BELOW FORM (Mobile) — Contact Info Cards */}
+          <div className="space-y-4 order-2 lg:order-1">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-              {contactCards.map(({ label, value, href, Icon, type }) => (
+              {contactCards.map(({ label, value, href, whatsappHref, Icon, type }) => (
                 <div
                   key={label}
                   className="bg-white rounded-2xl p-4 border border-[#E2E8F0] shadow-sm flex items-center gap-4 hover:shadow-md hover:border-[#C89436]/40 transition-all"
@@ -310,23 +312,32 @@ export default function ContactSection() {
                   <div className="w-11 h-11 rounded-full bg-[#0D2244]/8 text-[#C89436] flex items-center justify-center shrink-0">
                     <Icon className="w-5 h-5" />
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <p className="text-xs font-semibold uppercase tracking-wider text-[#5A6577]">
                       {label}
                     </p>
+                    {type === 'phone_whatsapp' && (
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-0.5">
+                        <a
+                          href={href}
+                          className="text-sm sm:text-base font-semibold text-[#0D2244] hover:text-[#C89436] transition-colors break-words"
+                        >
+                          {value}
+                        </a>
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#25D366]/12 hover:bg-[#25D366]/20 text-[#0D2244] text-xs font-semibold transition-colors"
+                        >
+                          <MessageCircle className="w-3 h-3 text-[#25D366]" aria-hidden="true" />
+                          <span>WhatsApp</span>
+                        </a>
+                      </div>
+                    )}
                     {type === 'link' && (
                       <a
                         href={href}
-                        className="text-sm sm:text-base font-semibold text-[#0D2244] hover:text-[#C89436] transition-colors break-words"
-                      >
-                        {value}
-                      </a>
-                    )}
-                    {type === 'external' && (
-                      <a
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         className="text-sm sm:text-base font-semibold text-[#0D2244] hover:text-[#C89436] transition-colors break-words"
                       >
                         {value}
@@ -342,30 +353,50 @@ export default function ContactSection() {
               ))}
             </div>
 
-            {/* Google Maps Placeholder Box */}
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-sm p-6 mt-2">
-              <div className="rounded-xl bg-[#F6F8FB] border border-dashed border-[#CBD5E1] h-48 flex flex-col items-center justify-center text-center px-4">
-                <div className="w-12 h-12 rounded-full bg-[#0D2244]/10 text-[#C89436] flex items-center justify-center mb-3">
-                  <MapPin className="w-6 h-6" />
-                </div>
-                <p className="text-sm font-semibold text-[#0D2244]">
-                  Ahmedabad, Gujarat, India
+            {/* Clean Base Office Banner (replaces map placeholder) */}
+            <div className="bg-[#0D2244] text-white rounded-2xl p-6 shadow-sm border border-[#C89436]/30 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-full bg-[#C89436]/20 border border-[#C89436]/50 text-[#DFB054] flex items-center justify-center shrink-0">
+                <MapPin className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#DFB054]">
+                  Base Location
                 </p>
-                <p className="text-xs text-[#5A6577] mt-1">
-                  Google Maps Embed Placeholder — Office Location Map
+                <p className="text-lg font-bold text-white">
+                  {SITE_INFO.locationShort}
+                </p>
+                <p className="text-xs text-white/75 mt-0.5">
+                  On-site stock counts, fixed asset verification and audit field teams deployed across Gujarat &amp; India.
                 </p>
               </div>
             </div>
           </div>
 
-          {/* RIGHT COLUMN — Enquiry Form */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E2E8F0] shadow-sm">
+          {/* RIGHT COLUMN (Desktop) / TOP (Mobile) — Enquiry Form */}
+          <div className="bg-white rounded-2xl p-5 sm:p-8 border border-[#E2E8F0] shadow-sm order-1 lg:order-2">
             <h3 className="text-xl font-bold text-[#0D2244] mb-1">
-              Send Us an Enquiry
+              Request an Audit Quote / Enquiry
             </h3>
-            <p className="text-sm text-[#5A6577] mb-6">
+            <p className="text-sm text-[#5A6577] mb-5">
               Fields marked with <span className="text-red-600 font-semibold">*</span> are required.
             </p>
+
+            {formData.serviceRequired && (
+              <div className="mb-5 rounded-xl bg-[#DFB054]/15 border border-[#C89436]/40 px-4 py-2.5 text-xs sm:text-sm text-[#0D2244] flex items-center justify-between gap-2">
+                <span>
+                  Selected Service: <strong>{formData.serviceRequired}</strong>
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setFormData((prev) => ({ ...prev, serviceRequired: '' }))
+                  }
+                  className="text-xs font-semibold text-[#A3721B] hover:text-[#0D2244] cursor-pointer"
+                >
+                  Change
+                </button>
+              </div>
+            )}
 
             <form onSubmit={handleSubmit} noValidate className="space-y-5">
               {/* Web3Forms Honeypot Anti-Spam Field */}
@@ -379,62 +410,130 @@ export default function ContactSection() {
                 aria-hidden="true"
                 className="hidden"
               />
-              {/* 1. Full Name* */}
+
+              {/* Service Required */}
               <div>
                 <label
-                  htmlFor="contact-fullName"
+                  htmlFor="contact-serviceRequired"
                   className="block text-sm font-medium text-[#1E293B] mb-1.5"
                 >
-                  Full Name <span className="text-red-600">*</span>
+                  Service Required
                 </label>
-                <input
-                  id="contact-fullName"
-                  name="fullName"
-                  type="text"
-                  required
-                  autoComplete="name"
-                  placeholder="Enter your full name"
-                  value={formData.fullName}
+                <select
+                  id="contact-serviceRequired"
+                  name="serviceRequired"
+                  value={formData.serviceRequired}
                   onChange={handleChange}
-                  aria-invalid={Boolean(errors.fullName)}
-                  aria-describedby={errors.fullName ? 'error-fullName' : undefined}
-                  className={`w-full border rounded-xl p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors ${
-                    errors.fullName ? 'border-red-500' : 'border-[#E2E8F0]'
-                  }`}
-                />
-                {errors.fullName && (
-                  <p
-                    id="error-fullName"
-                    role="alert"
-                    className="mt-1.5 text-xs text-red-600 flex items-center gap-1"
+                  className="w-full border border-[#E2E8F0] rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] bg-white focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
+                >
+                  <option value="">Select a service (optional)</option>
+                  {SERVICE_DROPDOWN_OPTIONS.map((service) => (
+                    <option key={service} value={service}>
+                      {service}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Site Location & Preferred Date */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="contact-siteLocation"
+                    className="block text-sm font-medium text-[#1E293B] mb-1.5"
                   >
-                    <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                    {errors.fullName}
-                  </p>
-                )}
+                    Site Location
+                  </label>
+                  <input
+                    ref={siteLocationInputRef}
+                    id="contact-siteLocation"
+                    name="siteLocation"
+                    type="text"
+                    placeholder="Warehouse / Factory / Office city or area"
+                    value={formData.siteLocation}
+                    onChange={handleChange}
+                    className="w-full border border-[#E2E8F0] rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-preferredDate"
+                    className="flex items-center gap-1.5 text-sm font-medium text-[#1E293B] mb-1.5"
+                  >
+                    <Calendar className="w-4 h-4 text-[#A3721B]" aria-hidden="true" />
+                    <span>Preferred Audit Date</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="contact-preferredDate"
+                      name="preferredDate"
+                      type="date"
+                      value={formData.preferredDate}
+                      onChange={handleChange}
+                      className="w-full border border-[#E2E8F0] rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] bg-white focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
+                    />
+                  </div>
+                </div>
               </div>
 
-              {/* 2. Company/Organisation Name */}
-              <div>
-                <label
-                  htmlFor="contact-companyName"
-                  className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                >
-                  Company / Organisation Name
-                </label>
-                <input
-                  id="contact-companyName"
-                  name="companyName"
-                  type="text"
-                  autoComplete="organization"
-                  placeholder="Enter company or firm name (optional)"
-                  value={formData.companyName}
-                  onChange={handleChange}
-                  className="w-full border border-[#E2E8F0] rounded-xl p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
-                />
+              {/* Full Name* & Company Name */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div>
+                  <label
+                    htmlFor="contact-fullName"
+                    className="block text-sm font-medium text-[#1E293B] mb-1.5"
+                  >
+                    Full Name <span className="text-red-600">*</span>
+                  </label>
+                  <input
+                    id="contact-fullName"
+                    name="fullName"
+                    type="text"
+                    required
+                    autoComplete="name"
+                    placeholder="Enter your full name"
+                    value={formData.fullName}
+                    onChange={handleChange}
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={errors.fullName ? 'error-fullName' : undefined}
+                    className={`w-full border rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors ${
+                      errors.fullName ? 'border-red-500' : 'border-[#E2E8F0]'
+                    }`}
+                  />
+                  {errors.fullName && (
+                    <p
+                      id="error-fullName"
+                      role="alert"
+                      className="mt-1.5 text-xs text-red-600 flex items-center gap-1"
+                    >
+                      <AlertCircle className="w-3.5 h-3.5 shrink-0" />
+                      {errors.fullName}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-companyName"
+                    className="block text-sm font-medium text-[#1E293B] mb-1.5"
+                  >
+                    Company / Organisation Name
+                  </label>
+                  <input
+                    id="contact-companyName"
+                    name="companyName"
+                    type="text"
+                    autoComplete="organization"
+                    placeholder="Company or CA firm name (optional)"
+                    value={formData.companyName}
+                    onChange={handleChange}
+                    className="w-full border border-[#E2E8F0] rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
+                  />
+                </div>
               </div>
 
-              {/* 3. Mobile Number* & 4. Email Address */}
+              {/* Mobile Number* & Email Address */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
                   <label
@@ -463,7 +562,7 @@ export default function ContactSection() {
                       onChange={handleMobileChange}
                       aria-invalid={Boolean(errors.mobile)}
                       aria-describedby={errors.mobile ? 'error-mobile' : undefined}
-                      className="w-full p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none bg-white"
+                      className="w-full p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none bg-white"
                     />
                   </div>
                   {errors.mobile && (
@@ -495,7 +594,7 @@ export default function ContactSection() {
                     onChange={handleChange}
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? 'error-email' : undefined}
-                    className={`w-full border rounded-xl p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors ${
+                    className={`w-full border rounded-xl p-3 min-h-[46px] text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors ${
                       errors.email ? 'border-red-500' : 'border-[#E2E8F0]'
                     }`}
                   />
@@ -512,51 +611,7 @@ export default function ContactSection() {
                 </div>
               </div>
 
-              {/* 5. City/State & 6. Service Required */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <div>
-                  <label
-                    htmlFor="contact-cityState"
-                    className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                  >
-                    City / State
-                  </label>
-                  <input
-                    id="contact-cityState"
-                    name="cityState"
-                    type="text"
-                    placeholder="e.g. Ahmedabad, Gujarat"
-                    value={formData.cityState}
-                    onChange={handleChange}
-                    className="w-full border border-[#E2E8F0] rounded-xl p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="contact-serviceRequired"
-                    className="block text-sm font-medium text-[#1E293B] mb-1.5"
-                  >
-                    Service Required
-                  </label>
-                  <select
-                    id="contact-serviceRequired"
-                    name="serviceRequired"
-                    value={formData.serviceRequired}
-                    onChange={handleChange}
-                    className="w-full border border-[#E2E8F0] rounded-xl p-3 text-sm text-[#1E293B] bg-white focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors"
-                  >
-                    <option value="">Select a service (optional)</option>
-                    {SERVICE_OPTIONS.map((service) => (
-                      <option key={service} value={service}>
-                        {service}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* 7. Brief Description of Requirement* */}
+              {/* Brief Description of Requirement* */}
               <div>
                 <label
                   htmlFor="contact-requirement"
@@ -570,14 +625,14 @@ export default function ContactSection() {
                   name="requirement"
                   rows={4}
                   required
-                  placeholder="Share brief details about your service requirement, location, timeline or scope..."
+                  placeholder="Describe your audit scope, approximate SKU/asset count, warehouse/factory details or support needed..."
                   value={formData.requirement}
                   onChange={handleChange}
                   aria-invalid={Boolean(errors.requirement)}
                   aria-describedby={
                     errors.requirement ? 'error-requirement' : undefined
                   }
-                  className={`w-full border rounded-xl p-3 text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors resize-y ${
+                  className={`w-full border rounded-xl p-3 text-base sm:text-sm text-[#1E293B] placeholder:text-[#9AA5B4] focus:outline-none focus:ring-2 focus:ring-[#0D2244] focus:border-[#0D2244] transition-colors resize-y ${
                     errors.requirement ? 'border-red-500' : 'border-[#E2E8F0]'
                   }`}
                 />
@@ -619,8 +674,8 @@ export default function ContactSection() {
                       Enquiry Sent Successfully
                     </p>
                     <p className="text-emerald-800 mt-1 leading-relaxed">
-                      Thank you for reaching out to Rajvadiya Associates. Your
-                      enquiry details have been sent to our email and we will
+                      Thank you for reaching out to {SITE_INFO.companyName}. Your
+                      enquiry details have been sent to {SITE_INFO.email} and we will
                       contact you shortly.
                     </p>
                   </div>
@@ -651,7 +706,7 @@ export default function ContactSection() {
                       Send via Email
                     </a>
                     <a
-                      href={WHATSAPP_URL}
+                      href={SITE_INFO.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C89436] text-white text-xs font-semibold hover:bg-[#B58228] transition-colors"
@@ -680,7 +735,7 @@ export default function ContactSection() {
                         <code className="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-xs font-mono text-[#0D2244]">
                           VITE_WEB3FORMS_ACCESS_KEY
                         </code>{' '}
-                        in <code className="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-xs font-mono text-[#0D2244]">.env</code> and restart the server to send enquiries directly to email. Meanwhile, send via Email or WhatsApp below:
+                        in <code className="px-1.5 py-0.5 rounded bg-white border border-[#E2E8F0] text-xs font-mono text-[#0D2244]">.env</code> and restart the server. Meanwhile, send via Email or WhatsApp below:
                       </p>
                     </div>
                   </div>
@@ -693,7 +748,7 @@ export default function ContactSection() {
                       Send via Email
                     </a>
                     <a
-                      href={WHATSAPP_URL}
+                      href={SITE_INFO.whatsappUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#C89436] text-white text-xs font-semibold hover:bg-[#B58228] transition-colors"
@@ -714,12 +769,12 @@ export default function ContactSection() {
                 {isSubmitting ? (
                   <>
                     <Loader2 className="w-5 h-5 animate-spin" />
-                    Sending Enquiry...
+                    {CONTACT_CONTENT.submittingButtonText}
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" />
-                    Send Enquiry
+                    <Send className="w-4 h-4 text-[#DFB054]" />
+                    {CONTACT_CONTENT.submitButtonText}
                   </>
                 )}
               </button>
