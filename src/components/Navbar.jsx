@@ -96,25 +96,55 @@ export default function Navbar({ onRequestQuote, onSelectAuditSlide }) {
     };
   }, []);
 
-  const scrollTo = useCallback((id) => {
-    setMobileOpen(false);
-    setOpenDropdownId(null);
+  const smoothScrollToId = useCallback((id) => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth' });
+    if (!el) return;
+    const headerOffset = window.innerWidth < 1024 ? 72 : 84;
+    const top = Math.max(
+      0,
+      el.getBoundingClientRect().top + window.scrollY - headerOffset
+    );
+    window.scrollTo({ top, behavior: 'smooth' });
   }, []);
+
+  const runAfterMenuClose = useCallback(
+    (action) => {
+      const wasMobileOpen = mobileOpen;
+      document.body.style.overflow = '';
+      setMobileOpen(false);
+      setOpenDropdownId(null);
+      setMobileExpandedId(null);
+
+      if (wasMobileOpen) {
+        requestAnimationFrame(() => {
+          setTimeout(action, 50);
+        });
+      } else {
+        action();
+      }
+    },
+    [mobileOpen]
+  );
+
+  const scrollTo = useCallback(
+    (id) => {
+      runAfterMenuClose(() => smoothScrollToId(id));
+    },
+    [runAfterMenuClose, smoothScrollToId]
+  );
 
   const handleSubItemSelect = useCallback(
     (item) => {
-      setMobileOpen(false);
-      setOpenDropdownId(null);
-      if (typeof item.slideIndex === 'number' && onSelectAuditSlide) {
-        onSelectAuditSlide(item.slideIndex);
-      } else {
-        const el = document.getElementById(item.targetId);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }
+      runAfterMenuClose(() => {
+        if (typeof item.slideIndex === 'number' && onSelectAuditSlide) {
+          onSelectAuditSlide(item.slideIndex);
+          smoothScrollToId(item.targetId);
+        } else {
+          smoothScrollToId(item.targetId);
+        }
+      });
     },
-    [onSelectAuditSlide]
+    [onSelectAuditSlide, runAfterMenuClose, smoothScrollToId]
   );
 
   const handleMouseEnterDropdown = (id) => {
@@ -133,14 +163,13 @@ export default function Navbar({ onRequestQuote, onSelectAuditSlide }) {
   };
 
   const handleQuoteClick = useCallback(() => {
-    setMobileOpen(false);
-    setOpenDropdownId(null);
-    if (onRequestQuote) {
-      onRequestQuote();
-    } else {
-      scrollTo('contact');
-    }
-  }, [onRequestQuote, scrollTo]);
+    runAfterMenuClose(() => {
+      if (onRequestQuote) {
+        onRequestQuote();
+      }
+      smoothScrollToId('contact');
+    });
+  }, [onRequestQuote, runAfterMenuClose, smoothScrollToId]);
 
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
@@ -307,7 +336,7 @@ export default function Navbar({ onRequestQuote, onSelectAuditSlide }) {
       {/* Mobile Overlay Navigation */}
       {mobileOpen && (
         <div className="fixed inset-0 z-40 bg-white flex flex-col pt-[66px] pb-20 overflow-y-auto">
-          <nav className="flex-1 flex flex-col items-center justify-center gap-1.5 px-5 py-6" aria-label="Mobile Navigation">
+          <nav className="w-full my-auto flex flex-col items-center gap-1.5 px-5 py-6" aria-label="Mobile Navigation">
             {NAV_CONTENT.links.map((link) => {
               const hasChildren = Array.isArray(link.children) && link.children.length > 0;
               const isActive = activeSection === link.id;
